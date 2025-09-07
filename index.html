@@ -1,0 +1,710 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>パーソナルカラー診断</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Hiragino Sans', 'Yu Gothic', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            max-width: 600px;
+            width: 90%;
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(45deg, #ff6b6b, #ffa726);
+            color: white;
+            padding: 2rem;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 2rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .content {
+            padding: 2rem;
+        }
+
+        .start-screen {
+            text-align: center;
+        }
+
+        .start-screen h2 {
+            color: #333;
+            margin-bottom: 1rem;
+        }
+
+        .start-screen p {
+            color: #666;
+            margin-bottom: 2rem;
+            line-height: 1.6;
+        }
+
+        .progress-bar {
+            background: #f0f0f0;
+            height: 8px;
+            border-radius: 4px;
+            margin-bottom: 2rem;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            background: linear-gradient(45deg, #ff6b6b, #ffa726);
+            height: 100%;
+            transition: width 0.3s ease;
+            border-radius: 4px;
+        }
+
+        .question-container {
+            display: none;
+        }
+
+        .question-container.active {
+            display: block;
+        }
+
+        .question h3 {
+            color: #333;
+            margin-bottom: 1.5rem;
+            font-size: 1.2rem;
+        }
+
+        .options {
+            margin-bottom: 2rem;
+        }
+
+        .option {
+            background: #f8f9fa;
+            border: 2px solid #e9ecef;
+            border-radius: 12px;
+            padding: 1rem;
+            margin-bottom: 0.8rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+        }
+
+        .option:hover {
+            background: #e3f2fd;
+            border-color: #2196f3;
+        }
+
+        .option.selected {
+            background: #e8f5e8;
+            border-color: #4caf50;
+        }
+
+        .option input[type="radio"] {
+            margin-right: 1rem;
+            transform: scale(1.2);
+        }
+
+        .button {
+            background: linear-gradient(45deg, #ff6b6b, #ffa726);
+            color: white;
+            border: none;
+            padding: 1rem 2rem;
+            border-radius: 50px;
+            font-size: 1.1rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(255, 107, 107, 0.3);
+        }
+
+        .button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(255, 107, 107, 0.4);
+        }
+
+        .button:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .nav-buttons {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 2rem;
+        }
+
+        .result-screen {
+            display: none;
+            text-align: center;
+        }
+
+        .result-screen.active {
+            display: block;
+        }
+
+        .result-header {
+            margin-bottom: 2rem;
+        }
+
+        .season-name {
+            font-size: 2.5rem;
+            font-weight: bold;
+            margin-bottom: 0.5rem;
+        }
+
+        .season-spring { color: #8bc34a; }
+        .season-summer { color: #64b5f6; }
+        .season-autumn { color: #ff8f65; }
+        .season-winter { color: #9c27b0; }
+
+        .score {
+            color: #666;
+            margin-bottom: 1rem;
+        }
+
+        .color-palette {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 0.5rem;
+            margin: 2rem 0;
+        }
+
+        .color-swatch {
+            width: 100%;
+            height: 60px;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+
+        .recommendations {
+            text-align: left;
+            margin: 2rem 0;
+        }
+
+        .recommendations h4 {
+            color: #333;
+            margin-bottom: 1rem;
+            font-size: 1.1rem;
+        }
+
+        .recommendations ul {
+            list-style: none;
+            margin-bottom: 1.5rem;
+        }
+
+        .recommendations li {
+            background: #f8f9fa;
+            padding: 0.5rem 1rem;
+            margin-bottom: 0.5rem;
+            border-radius: 8px;
+            border-left: 4px solid #4caf50;
+        }
+
+        .avoid li {
+            border-left-color: #f44336;
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 1rem;
+            margin-top: 2rem;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        @media (max-width: 600px) {
+            .container {
+                width: 95%;
+            }
+            
+            .content {
+                padding: 1rem;
+            }
+            
+            .action-buttons {
+                flex-direction: column;
+            }
+            
+            .nav-buttons {
+                flex-direction: column;
+                gap: 1rem;
+            }
+        }
+
+        .hidden {
+            display: none !important;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>パーソナルカラー診断</h1>
+            <p>あなたに似合う色を見つけよう</p>
+        </div>
+
+        <div class="content">
+            <!-- スタート画面 -->
+            <div id="start-screen" class="start-screen">
+                <h2>4シーズン診断へようこそ</h2>
+                <p>
+                    20の質問に答えて、あなたのパーソナルカラーを診断します。<br>
+                    Spring、Summer、Autumn、Winterの4つのシーズンから<br>
+                    最も似合うタイプを見つけましょう。
+                </p>
+                <p><strong>所要時間：約2-3分</strong></p>
+                <button class="button" onclick="startDiagnosis()">診断を始める</button>
+            </div>
+
+            <!-- 診断画面 -->
+            <div id="diagnosis-screen" class="hidden">
+                <div class="progress-bar">
+                    <div class="progress-fill" id="progress-fill"></div>
+                </div>
+                
+                <div id="questions-container"></div>
+                
+                <div class="nav-buttons">
+                    <button class="button" id="prev-btn" onclick="previousQuestion()" disabled>前の問題</button>
+                    <button class="button" id="next-btn" onclick="nextQuestion()" disabled>次の問題</button>
+                    <button class="button hidden" id="finish-btn" onclick="finishDiagnosis()">診断結果を見る</button>
+                </div>
+            </div>
+
+            <!-- 結果画面 -->
+            <div id="result-screen" class="result-screen">
+                <div class="result-header">
+                    <div class="season-name" id="result-season"></div>
+                    <div class="score" id="result-score"></div>
+                    <p id="result-subtype"></p>
+                </div>
+
+                <div class="color-palette" id="color-palette"></div>
+
+                <div class="recommendations">
+                    <h4>似合う色・アイテム</h4>
+                    <ul id="good-colors"></ul>
+                    
+                    <h4 class="avoid">避けた方がよい色</h4>
+                    <ul id="avoid-colors" class="avoid"></ul>
+                </div>
+
+                <div class="action-buttons">
+                    <button class="button" onclick="saveAsImage()">結果を画像で保存</button>
+                    <button class="button" onclick="restartDiagnosis()">もう一度診断</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 診断データ
+        const questions = [
+            {
+                id: 1,
+                text: "手首の血管の色に近いのは？",
+                options: [
+                    { value: "A", text: "緑寄り", season: "spring" },
+                    { value: "B", text: "青〜紫寄り", season: "summer" },
+                    { value: "C", text: "緑と茶が混ざる感じ", season: "autumn" },
+                    { value: "D", text: "青み強くはっきり", season: "winter" },
+                    { value: "E", text: "わからない", season: "none" }
+                ]
+            },
+            {
+                id: 2,
+                text: "似合う金属は？",
+                options: [
+                    { value: "A", text: "イエローゴールド", season: "spring" },
+                    { value: "B", text: "シルバー・ホワイトゴールド", season: "summer" },
+                    { value: "C", text: "ピンクゴールド・マットゴールド", season: "autumn" },
+                    { value: "D", text: "プラチナの強い輝き", season: "winter" },
+                    { value: "E", text: "わからない", season: "none" }
+                ]
+            },
+            {
+                id: 3,
+                text: "日焼けすると？",
+                options: [
+                    { value: "A", text: "すぐ小麦色になり戻りやすい", season: "spring" },
+                    { value: "B", text: "赤くなってから薄く焼ける", season: "summer" },
+                    { value: "C", text: "しっかり焼けて残りやすい", season: "autumn" },
+                    { value: "D", text: "ほぼ焼けず赤くなるだけ", season: "winter" },
+                    { value: "E", text: "わからない", season: "none" }
+                ]
+            },
+            {
+                id: 4,
+                text: "白Tでしっくり来る白は？",
+                options: [
+                    { value: "A", text: "生成り・クリーム白", season: "spring" },
+                    { value: "B", text: "ほんのりくすんだオフ白", season: "summer" },
+                    { value: "C", text: "アイボリー・黄み白", season: "autumn" },
+                    { value: "D", text: "真っ白（ピュアホワイト）", season: "winter" },
+                    { value: "E", text: "わからない", season: "none" }
+                ]
+            },
+            {
+                id: 5,
+                text: "黒が顔周りに来た時",
+                options: [
+                    { value: "A", text: "顔色が沈む", season: "spring" },
+                    { value: "B", text: "ぼやける", season: "summer" },
+                    { value: "C", text: "重く見えるが悪くない", season: "autumn" },
+                    { value: "D", text: "引き締まって得意", season: "winter" },
+                    { value: "E", text: "わからない", season: "none" }
+                ]
+            },
+            {
+                id: 6,
+                text: "得意な明度（明るさ）は？",
+                options: [
+                    { value: "A", text: "明るめが得意", season: "spring" },
+                    { value: "B", text: "明るい〜中明度のソフト", season: "summer" },
+                    { value: "C", text: "中〜やや暗め", season: "autumn" },
+                    { value: "D", text: "暗め・コントラスト強", season: "winter" },
+                    { value: "E", text: "わからない", season: "none" }
+                ]
+            },
+            {
+                id: 7,
+                text: "得意な彩度（鮮やかさ）は？",
+                options: [
+                    { value: "A", text: "鮮やか好き（ビビッド可愛げ）", season: "spring" },
+                    { value: "B", text: "低〜中彩度（柔らか）", season: "summer" },
+                    { value: "C", text: "低〜中彩度（アース）", season: "autumn" },
+                    { value: "D", text: "高彩度（クリア・シャープ）", season: "winter" },
+                    { value: "E", text: "わからない", season: "none" }
+                ]
+            },
+            {
+                id: 8,
+                text: "似合う赤み系リップ",
+                options: [
+                    { value: "A", text: "コーラル・サーモン", season: "spring" },
+                    { value: "B", text: "ローズ・ベリーピンク（青み弱）", season: "summer" },
+                    { value: "C", text: "テラコッタ・ブリック", season: "autumn" },
+                    { value: "D", text: "クリアレッド・ワイン", season: "winter" },
+                    { value: "E", text: "わからない", season: "none" }
+                ]
+            },
+            {
+                id: 9,
+                text: "似合うチーク",
+                options: [
+                    { value: "A", text: "ピーチ", season: "spring" },
+                    { value: "B", text: "モーヴピンク", season: "summer" },
+                    { value: "C", text: "アプリコット・ブラウン", season: "autumn" },
+                    { value: "D", text: "チェリーピンク", season: "winter" },
+                    { value: "E", text: "わからない", season: "none" }
+                ]
+            },
+            {
+                id: 10,
+                text: "似合うベースカラー（ベージュ系）",
+                options: [
+                    { value: "A", text: "ライトベージュ（黄み）", season: "spring" },
+                    { value: "B", text: "ピンクベージュ", season: "summer" },
+                    { value: "C", text: "カメル・キャメル", season: "autumn" },
+                    { value: "D", text: "グレージュ（青み）", season: "winter" },
+                    { value: "E", text: "わからない", season: "none" }
+                ]
+            },
+            {
+                id: 11,
+                text: "似合う青",
+                options: [
+                    { value: "A", text: "ターコイズ・アクア", season: "spring" },
+                    { value: "B", text: "ラベンダーブルー", season: "summer" },
+                    { value: "C", text: "ティール・ピーコック", season: "autumn" },
+                    { value: "D", text: "ロイヤルブルー", season: "winter" },
+                    { value: "E", text: "わからない", season: "none" }
+                ]
+            },
+            {
+                id: 12,
+                text: "似合う緑",
+                options: [
+                    { value: "A", text: "ライム・若草", season: "spring" },
+                    { value: "B", text: "ミント・セージ", season: "summer" },
+                    { value: "C", text: "オリーブ・モス", season: "autumn" },
+                    { value: "D", text: "エメラルド・ボトルグリーン", season: "winter" },
+                    { value: "E", text: "わからない", season: "none" }
+                ]
+            },
+            {
+                id: 13,
+                text: "似合う黄",
+                options: [
+                    { value: "A", text: "レモン・バター", season: "spring" },
+                    { value: "B", text: "クリームイエロー（くすみ）", season: "summer" },
+                    { value: "C", text: "マスタード", season: "autumn" },
+                    { value: "D", text: "ネオン寄りのクールイエロー", season: "winter" },
+                    { value: "E", text: "わからない", season: "none" }
+                ]
+            },
+            {
+                id: 14,
+                text: "似合うピンク",
+                options: [
+                    { value: "A", text: "コーラルピンク", season: "spring" },
+                    { value: "B", text: "スモーキーピンク", season: "summer" },
+                    { value: "C", text: "サーモンピンク（濁色）", season: "autumn" },
+                    { value: "D", text: "フューシャ", season: "winter" },
+                    { value: "E", text: "わからない", season: "none" }
+                ]
+            },
+            {
+                id: 15,
+                text: "似合う柄",
+                options: [
+                    { value: "A", text: "小花・ドット（明るい）", season: "spring" },
+                    { value: "B", text: "水彩・ぼかし", season: "summer" },
+                    { value: "C", text: "チェック・ペイズリー（秋色）", season: "autumn" },
+                    { value: "D", text: "コントラスト強ボーダー・幾何", season: "winter" },
+                    { value: "E", text: "わからない", season: "none" }
+                ]
+            },
+            {
+                id: 16,
+                text: "髪色が映えるのは",
+                options: [
+                    { value: "A", text: "ライトブラウン・ゴールド系", season: "spring" },
+                    { value: "B", text: "アッシュ・くすみブラウン", season: "summer" },
+                    { value: "C", text: "ダークブラウン・オリーブ系", season: "autumn" },
+                    { value: "D", text: "黒髪〜ブルーブラック", season: "winter" },
+                    { value: "E", text: "わからない", season: "none" }
+                ]
+            },
+            {
+                id: 17,
+                text: "目の印象",
+                options: [
+                    { value: "A", text: "明るくキラッと（琥珀寄り）", season: "spring" },
+                    { value: "B", text: "ソフトで優しい", season: "summer" },
+                    { value: "C", text: "深く穏やか", season: "autumn" },
+                    { value: "D", text: "くっきりシャープ", season: "winter" },
+                    { value: "E", text: "わからない", season: "none" }
+                ]
+            },
+            {
+                id: 18,
+                text: "服を褒められやすい色味",
+                options: [
+                    { value: "A", text: "明るく可愛い色を着た時", season: "spring" },
+                    { value: "B", text: "くすみ・柔らかい色", season: "summer" },
+                    { value: "C", text: "アースカラー", season: "autumn" },
+                    { value: "D", text: "鮮やかな原色", season: "winter" },
+                    { value: "E", text: "わからない", season: "none" }
+                ]
+            },
+            {
+                id: 19,
+                text: "ベストな茶色",
+                options: [
+                    { value: "A", text: "キャメル", season: "spring" },
+                    { value: "B", text: "モカ（灰み）", season: "summer" },
+                    { value: "C", text: "チョコレート", season: "autumn" },
+                    { value: "D", text: "ダークチョコ（黒寄り）", season: "winter" },
+                    { value: "E", text: "わからない", season: "none" }
+                ]
+            },
+            {
+                id: 20,
+                text: "気分が上がる基本配色",
+                options: [
+                    { value: "A", text: "明るい×明るい", season: "spring" },
+                    { value: "B", text: "明るい×くすみ", season: "summer" },
+                    { value: "C", text: "くすみ×濃色", season: "autumn" },
+                    { value: "D", text: "白黒＋差し色（高コントラスト）", season: "winter" },
+                    { value: "E", text: "わからない", season: "none" }
+                ]
+            }
+        ];
+
+        // シーズンデータ
+        const seasonData = {
+            spring: {
+                name: "Spring",
+                nameJa: "スプリング",
+                subtype: "明るく華やかなイエローベース",
+                colors: ["#FFD700", "#FF6B6B", "#4ECDC4", "#45B7D1", "#96CEB4", "#FFEAA7", "#FD79A8", "#E84393", "#00B894", "#FDCB6E"],
+                goodColors: [
+                    "コーラルピンク・サーモンピンク",
+                    "ターコイズ・アクアブルー", 
+                    "ライム・若草グリーン",
+                    "イエローゴールドアクセサリー",
+                    "クリーム・アイボリー系の白"
+                ],
+                avoidColors: [
+                    "真っ黒・ダークグレー",
+                    "ディープパープル・ワイン",
+                    "くすんだ茶色",
+                    "シルバーアクセサリー"
+                ]
+            },
+            summer: {
+                name: "Summer",
+                nameJa: "サマー",
+                subtype: "ソフトで上品なブルーベース",
+                colors: ["#E8E8E8", "#C8B2DB", "#87CEEB", "#DDA0DD", "#F0E68C", "#98D8E8", "#F5DEB3", "#D8BFD8", "#ADD8E6", "#FFDAB9"],
+                goodColors: [
+                    "ローズ・モーヴピンク",
+                    "ラベンダーブルー・ソフトブルー",
+                    "ミント・セージグリーン",
+                    "シルバーアクセサリー",
+                    "オフホワイト・パールホワイト"
+                ],
+                avoidColors: [
+                    "オレンジ・鮮やかな暖色",
+                    "イエローゴールドアクセサリー",
+                    "濃いブラウン",
+                    "強いコントラスト配色"
+                ]
+            },
+            autumn: {
+                name: "Autumn",
+                nameJa: "オータム",
+                subtype: "深みのあるアースカラー",
+                colors: ["#8B4513", "#CD853F", "#DEB887", "#D2691E", "#A0522D", "#BC8F8F", "#F4A460", "#DAA520", "#B22222", "#228B22"],
+                goodColors: [
+                    "テラコッタ・ブリックレッド",
+                    "オリーブ・モスグリーン",
+                    "マスタードイエロー",
+                    "ゴールド・ブロンズアクセサリー",
+                    "キャメル・ダークブラウン"
+                ],
+                avoidColors: [
+                    "パステルピンク・水色",
+                    "シルバーアクセサリー",
+                    "純白・真っ黒",
+                    "ネオンカラー"
+                ]
+            },
+            winter: {
+                name: "Winter",
+                nameJa: "ウィンター",
+                subtype: "クリアで鮮やかなコントラスト",
+                colors: ["#000000", "#FFFFFF", "#FF0000", "#008000", "#0000FF", "#800080", "#FF1493", "#00CED1", "#FF4500", "#4169E1"],
+                goodColors: [
+                    "クリアレッド・真紅",
+                    "ロイヤルブルー・エメラルド",
+                    "フューシャピンク",
+                    "プラチナ・シルバーアクセサリー",
+                    "純白・漆黒"
+                ],
+                avoidColors: [
+                    "くすんだ色全般",
+                    "オレンジ・イエロー系",
+                    "ゴールドアクセサリー",
+                    "ベージュ・アイボリー"
+                ]
+            }
+        };
+
+        // グローバル変数
+        let currentQuestion = 0;
+        let answers = {};
+        let scores = { spring: 0, summer: 0, autumn: 0, winter: 0 };
+
+        // 診断開始
+        function startDiagnosis() {
+            document.getElementById('start-screen').classList.add('hidden');
+            document.getElementById('diagnosis-screen').classList.remove('hidden');
+            renderQuestion();
+        }
+
+        // 質問をレンダリング
+        function renderQuestion() {
+            const question = questions[currentQuestion];
+            const container = document.getElementById('questions-container');
+            
+            container.innerHTML = `
+                <div class="question-container active">
+                    <h3>Q${question.id}. ${question.text}</h3>
+                    <div class="options">
+                        ${question.options.map(option => `
+                            <div class="option" onclick="selectOption('${option.value}', '${option.season}')">
+                                <input type="radio" name="q${question.id}" value="${option.value}" id="q${question.id}_${option.value}">
+                                <label for="q${question.id}_${option.value}">${option.text}</label>
+                            </div>
+                        `).join('')}
+                    </div>
+                </div>
+            `;
+
+            updateProgress();
+            updateNavButtons();
+
+            // 既存の回答を復元
+            if (answers[currentQuestion]) {
+                const radio = document.querySelector(`input[value="${answers[currentQuestion].value}"]`);
+                if (radio) {
+                    radio.checked = true;
+                    radio.closest('.option').classList.add('selected');
+                }
+            }
+        }
+
+        // 選択肢選択
+        function selectOption(value, season) {
+            // 他の選択肢の選択状態をクリア
+            document.querySelectorAll('.option').forEach(opt => opt.classList.remove('selected'));
+            
+            // 現在の選択肢を選択状態に
+            const selectedOption = document.querySelector(`input[value="${value}"]`).closest('.option');
+            selectedOption.classList.add('selected');
+            
+            // ラジオボタンをチェック
+            document.querySelector(`input[value="${value}"]`).checked = true;
+            
+            // 回答を記録
+            answers[currentQuestion] = { value, season };
+            
+            updateNavButtons();
+        }
+
+        // プログレスバー更新
+        function updateProgress() {
+            const progress = ((currentQuestion + 1) / questions.length) * 100;
+            document.getElementById('progress-fill').style.width = progress + '%';
+        }
+
+        // ナビゲーションボタン更新
+        function updateNavButtons() {
+            const prevBtn = document.getElementById('prev-btn');
+            const nextBtn = document.getElementById('next-btn');
+            const finishBtn = document.getElementById('finish-btn');
+
+            prevBtn.disabled = currentQuestion === 0;
+            
+            if (currentQuestion === questions.length - 1) {
+                nextBtn.classList.add('hidden');
+                finishBtn.classList.remove('hidden');
+                finishBtn.disabled = !answers[currentQuestion];
+            } else {
+                nextBtn.classList.remove('hidden');
+                finishBtn.classList.add('hidden');
+                nextBtn.disabled = !answers[currentQuestion];
+            }
+        }
+
+        // 前の質問
+        function previousQuestion() {
+            if (current
